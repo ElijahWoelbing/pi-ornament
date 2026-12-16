@@ -1,0 +1,6 @@
+__pycache__/
+*.pyc
+.DS_Store
+
+# Photos live in ~/screen-images on the Pi, not in the repo
+screen-images/
