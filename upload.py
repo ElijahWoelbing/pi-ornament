@@ -199,7 +199,11 @@ def existing_image(name):
 
 
 def new_filename(original):
-    """A safe, unique filename that sorts in upload order."""
+    """A safe, unique filename that sorts in upload order.
+
+    Its hidden .part file is created here, which reserves the name: two
+    uploads arriving in the same second can't be given the same one.
+    """
     original = Path(original.replace("\\", "/")).name
     suffix = Path(original).suffix.lower()
     if suffix not in EXTENSIONS:
@@ -208,8 +212,15 @@ def new_filename(original):
     stamp = time.strftime("%Y%m%d-%H%M%S")
     for n in range(1000):
         name = f"{stamp}-{n:03d}-{stem}{suffix}"
-        if not (IMAGE_DIR / name).exists():
-            return name
+        temp = IMAGE_DIR / f".{name}.part"
+        try:
+            open(temp, "xb").close()        # fails if another upload holds it
+        except FileExistsError:
+            continue
+        if (IMAGE_DIR / name).exists():     # checked while holding the .part
+            temp.unlink()
+            continue
+        return name
     return None
 
 
